@@ -30,6 +30,19 @@
           <button type="button" data-value="real" aria-pressed="false">Inflation-adjusted</button>
         </div>
       </div>
+      <div class="control-group">
+        <label class="control-label" for="region-select">Region</label>
+        <select id="region-select" class="select">
+          <option value="NUS">U.S. average</option>
+          <option value="R10">East Coast</option>
+          <option value="R20">Midwest</option>
+          <option value="R30">Gulf Coast</option>
+          <option value="R40">Rocky Mountain</option>
+          <option value="R50">West Coast</option>
+          <option value="SCA">California</option>
+        </select>
+      </div>
+      <p id="region-note" class="control-note" hidden>Regional prices are only available for regular gasoline.</p>
     </div>
 
      <!-- Chart 1: timeline -->
@@ -59,8 +72,7 @@
         </div>
       </div>
 
-      <p class="source">Source: U.S. Energy Information Administration (weekly retail prices, WTI spot price); BLS CPI-U for inflation adjustment.</p>
-    </section>
+      <p class="source">Source: distributed-lag regression of weekly price changes, 1990–2025 (see <code>02_analysis.ipynb</code>). Based on nominal prices, so the dollar toggle does not change this chart. Follows the fuel and region filters.</p>    </section>
 
     <!-- Chart 2: rockets and feathers -->
     <section class="panel">
@@ -73,6 +85,20 @@
       </div>
       <div id="bar-chart" class="chart"></div>
       <p class="source">Source: distributed-lag regression of weekly price changes, 1990–2025 (see <code>02_analysis.ipynb</code>). Based on nominal prices, so the dollar toggle does not change this chart.</p>
+    </section>
+
+    <!-- Chart 3: price breakdown -->
+    <section class="panel">
+      <h2 class="chart-title">What Makes Up a Gallon of Regular Gasoline (U.S. average)</h2>
+      <p class="chart-subtitle">Why has the gap between pump prices and crude costs grown? Hover to see each part's share. Follows the dollar toggle and the zoom above.</p>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch layer-swatch-taxes"></span>Taxes</span>
+        <span class="legend-item"><span class="swatch layer-swatch-distribution"></span>Distribution &amp; marketing</span>
+        <span class="legend-item"><span class="swatch layer-swatch-refining"></span>Refining costs &amp; profits</span>
+        <span class="legend-item"><span class="swatch layer-swatch-crude"></span>Crude oil</span>
+      </div>
+      <div id="components-chart" class="chart"></div>
+      <p class="source">Source: EIA Gasoline and Diesel Fuel Update, pump components. EIA's crude component is the refiner acquisition cost, not WTI, and distribution &amp; marketing is what remains after the other three.</p>
     </section>
   </main>
 

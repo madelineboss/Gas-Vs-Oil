@@ -352,3 +352,45 @@ main > .controls {
   font-size: 13px;
   color: var(--muted);
 }
+/* ---- Region control ---- */
+.select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #888888;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.control-note {
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.toggle button:disabled {
+  color: #aaaaaa;
+  background: #f4f4f4;
+  cursor: not-allowed;
+}
+
+/* ---- Price breakdown layers (dark/light alternate so neighbors stand apart) ---- */
+:root {
+  --layer-crude: #e0559b;
+  --layer-refining: #3b0a63;
+  --layer-distribution: #9c64c9;
+  --layer-taxes: #d9c2ec;
+}
+
+.layer {
+  stroke: #ffffff;
+  stroke-width: 0.5;
+}
+
+.layer-crude, .layer-swatch-crude { fill: var(--layer-crude); background: var(--layer-crude); }
+.layer-refining, .layer-swatch-refining { fill: var(--layer-refining); background: var(--layer-refining); }
+.layer-distribution, .layer-swatch-distribution { fill: var(--layer-distribution); background: var(--layer-distribution); }
+.layer-taxes, .layer-swatch-taxes { fill: var(--layer-taxes); background: var(--layer-taxes); }

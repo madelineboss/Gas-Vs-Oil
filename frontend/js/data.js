@@ -1,54 +1,71 @@
-// Load the files produced by the notebooks and prepares them for the charts.
+// Loads the files produced by the notebooks and prepares them for the charts.
+
 export const FUELS = ["regular", "midgrade", "premium", "diesel"];
+export const REGIONS = ["NUS", "R10", "R20", "R30", "R40", "R50", "SCA"];
+export const COMPONENTS = ["crude", "refining", "distribution", "taxes"];
 
-// CSV values arrive as text. Empty cells (missing weeks, fuel before 1994) become null
-function toNumber(value){
-    return value === "" || value === undefined ? null : +value
-
+// CSV values arrive as text. Empty cells (missing weeks, series that start later) become null.
+function toNumber(value) {
+  return value === "" || value === undefined ? null : +value;
 }
 
 const parseDate = d3.timeParse("%Y-%m-%d");
 
 export async function loadData() {
-    //Load both files at the same time
-    const [rows, results] = await Promise.all ([
-        d3.csv("data/weekly_prices.csv"),
-        d3.json("data/analysis_results.json")
-    ]);
+  const [rows, regionalRows, componentRows, results] = await Promise.all([
+    d3.csv("data/weekly_prices.csv"),
+    d3.csv("data/weekly_regional.csv"),
+    d3.csv("data/price_components.csv"),
+    d3.json("data/analysis_results.json"),
+  ]);
 
-    //One clean object per week
-    const weeks = rows.map(row => {
-        const week = {
-            date: parseDate(row.date),
-            crude: toNumber(row.crude_gal),
-            crudeReal: toNumber(row.crude_gal_real),
-            flagged: row.flag_regular_jump === "True" || row.flag_crude_jump === "True",
-        };
+  // Regional prices, looked up by date
+  const regionalByDate = new Map(regionalRows.map(row => [row.date, row]));
 
+  const weeks = rows.map(row => {
+    const week = {
+      date: parseDate(row.date),
+      crude: toNumber(row.crude_gal),
+      crudeReal: toNumber(row.crude_gal_real),
+      flagged: row.flag_regular_jump === "True" || row.flag_crude_jump === "True",
+    };
+    for (const fuel of FUELS) {
+      week[fuel] = toNumber(row[fuel]);
+      week[`${fuel}Real`] = toNumber(row[`${fuel}_real`]);
+    }
+    const regional = regionalByDate.get(row.date) ?? {};
+    for (const region of REGIONS) {
+      week[`region_${region}`] = toNumber(regional[region]);
+      week[`region_${region}Real`] = toNumber(regional[`${region}_real`]);
+    }
+    return week;
+  });
 
-        for (const fuel of FUELS) {
-            week[fuel] = toNumber(row[fuel]);
-            week[`${fuel}Real`] = toNumber(row[`${fuel}_real`]);
-        }
+  const components = componentRows.map(row => {
+    const month = { date: parseDate(row.month) };
+    for (const part of [...COMPONENTS, "retail"]) {
+      month[part] = toNumber(row[part]);
+      month[`${part}Real`] = toNumber(row[`${part}_real`]);
+    }
+    return month;
+  });
 
-        return week;
-    });
-
-    return {weeks, results};
+  return { weeks, components, results };
 }
 
-// Returns the gas and crude series for one fuel, in nominal or real dollars
-export function getSeries(weeks, fuel, real) {
-    const gasKey = real ? `${fuel}Real` : fuel;
-    const crudeKey = real ? "crudeReal" : "crude";
+// Returns the gas and crude series for one fuel or region, in nominal or real dollars.
+export function getSeries(weeks, fuel, real, region = "NUS") {
+  const base = region === "NUS" ? fuel : `region_${region}`;
+  const gasKey = real ? `${base}Real` : base;
+  const crudeKey = real ? "crudeReal" : "crude";
 
-    return weeks.map (w => ({
-        date: w.date, 
-        gas: w[gasKey], 
-        crude: w[crudeKey],
-        spread: w[gasKey] !== null && w[crudeKey] !== null ? w[gasKey] - w[crudeKey] : null,
-        flagged: w.flagged,
-    }));
+  return weeks.map(w => ({
+    date: w.date,
+    gas: w[gasKey],
+    crude: w[crudeKey],
+    spread: w[gasKey] !== null && w[crudeKey] !== null ? w[gasKey] - w[crudeKey] : null,
+    flagged: w.flagged,
+  }));
 }
 
 // Correlation between two lists of numbers (Pearson's r)
@@ -72,7 +89,6 @@ export function summarize(series, range) {
     : series;
   const valid = rows.filter(d => d.gas !== null && d.crude !== null);
 
-  // Week-to-week changes, only between two consecutive weeks that both have data
   const changes = [];
   for (let i = 1; i < rows.length; i++) {
     const prev = rows[i - 1];

@@ -4,3 +4,5 @@ matplotlib
 requests
 jupyter
 statsmodels
+xlrd
+lxml
