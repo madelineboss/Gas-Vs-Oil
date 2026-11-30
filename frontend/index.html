@@ -9,7 +9,12 @@
 <body>
   <header>
     <h1>From Barrel to Pump</h1>
-    <p>How closely do U.S. gas prices follow the cost of crude oil?</p>
+    <p>How closely do U.S. gas prices follow the cost of crude oil, and how quickly do pump prices react when oil prices change?</p>
+    <nav class="page-nav" aria-label="Page sections">
+      <a href="#line-title">Explore the data</a>
+      <a href="#results">Results</a>
+      <a href="#limitations">Limitations &amp; discussion</a>
+    </nav>
   </header>
 
   <main>
@@ -45,7 +50,7 @@
       <p id="region-note" class="control-note" hidden>Regional prices are only available for regular gasoline.</p>
     </div>
 
-     <!-- Chart 1: timeline -->
+    <!-- Chart 1: timeline -->
     <section class="panel">
       <h2 id="line-title" class="chart-title"></h2>
       <div class="legend">
@@ -72,7 +77,8 @@
         </div>
       </div>
 
-      <p class="source">Source: distributed-lag regression of weekly price changes, 1990–2025 (see <code>02_analysis.ipynb</code>). Based on nominal prices, so the dollar toggle does not change this chart. Follows the fuel and region filters.</p>    </section>
+      <p class="source">Source: U.S. Energy Information Administration (weekly retail prices, WTI spot price); BLS CPI-U for inflation adjustment.</p>
+    </section>
 
     <!-- Chart 2: rockets and feathers -->
     <section class="panel">
@@ -84,7 +90,7 @@
         <span class="legend-item"><strong class="star-key">*</strong>Difference is statistically significant (p &lt; 0.05)</span>
       </div>
       <div id="bar-chart" class="chart"></div>
-      <p class="source">Source: distributed-lag regression of weekly price changes, 1990–2025 (see <code>02_analysis.ipynb</code>). Based on nominal prices, so the dollar toggle does not change this chart.</p>
+      <p class="source">Source: distributed-lag regression of weekly price changes, 1990–2025 (see <code>02_analysis.ipynb</code>). Based on nominal prices, so the dollar toggle does not change this chart. Follows the fuel and region filters.</p>
     </section>
 
     <!-- Chart 3: price breakdown -->
@@ -99,6 +105,36 @@
       </div>
       <div id="components-chart" class="chart"></div>
       <p class="source">Source: EIA Gasoline and Diesel Fuel Update, pump components. EIA's crude component is the refiner acquisition cost, not WTI, and distribution &amp; marketing is what remains after the other three.</p>
+    </section>
+
+    <!-- 3.5 Results -->
+    <section class="panel writeup" id="results">
+      <h2 class="section-title">Results</h2>
+      <ul>
+        <li><strong>Gas follows crude closely.</strong> Crude explains about 93% of the variation in gas prices, and each $1.00 rise in crude per gallon goes with about $1.32 at the pump.</li>
+        <li><strong>Prices react fast,</strong> within about one to two weeks.</li>
+        <li><strong>Rockets and feathers is real, but short-lived.</strong> Within a week, 57% of a crude increase reaches the pump, but only 32% of a decrease (p = 0.006). By about two weeks, the gap is gone.</li>
+        <li><strong>The non-oil part of the price is growing,</strong> from $1.39 a gallon in the 1990s to $1.65 in the 2020s, after inflation.</li>
+      </ul>
+      <p>Drivers are right that prices rise faster than they fall, but the delay is a week or two, not months.</p>
+    </section>
+
+    <!-- 3.6 Limitations & Discussion -->
+    <section class="panel writeup" id="limitations">
+      <h2 class="section-title">Limitations &amp; Discussion</h2>
+      <ul>
+        <li><strong>Data:</strong> ends in June 2025, regional prices cover regular gas only, and every region is compared with the same national crude price (WTI).</li>
+        <li><strong>Methods:</strong> crude is the only cause tested, and it explains about half of weekly price changes. Correlation is not causation, and 35 years are averaged together.</li>
+        <li><strong>Visualizations:</strong> short-term patterns are hard to see on the full timeline, and the bar chart doesn't show confidence intervals.</li>
+      </ul>
+      <p>
+        The results held up after removing the 15 most extreme weeks, so they're reliable for the U.S. average from 1990 to 2025,
+        but they shouldn't be applied to individual stations, other countries or the future.
+      </p>
+      <p>
+        <strong>Next steps:</strong> pull data straight from EIA to extend it through 2026, and split the analysis by decade
+        to see whether the pattern has changed over time.
+      </p>
     </section>
   </main>
 
